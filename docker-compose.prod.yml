@@ -1,0 +1,101 @@
+# docker-compose.prod.yml  —  PRODUCTION
+#
+# Runs the full stack: PostgreSQL + Python backend + React frontend (nginx).
+#
+# Usage:
+#   # 1. Copy and fill in secrets
+#   cp .env.prod.example .env.prod
+#
+#   # 2. Build and start all services
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#
+#   # 3. View logs
+#   docker compose -f docker-compose.prod.yml logs -f
+#
+#   # 4. Stop (data is preserved in pg_data_prod volume)
+#   docker compose -f docker-compose.prod.yml down
+
+services:
+
+  # ── PostgreSQL ───────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: taskmanager_db_prod
+    restart: always
+    environment:
+      POSTGRES_DB:       ${DB_NAME}
+      POSTGRES_USER:     ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pg_data_prod:/var/lib/postgresql/data
+      - ./python_backend/database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    # NOT exposed to the host — only accessible to backend inside Docker network
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  # ── Python backend ───────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./python_backend
+      dockerfile: Dockerfile
+    container_name: taskmanager_backend_prod
+    restart: always
+    environment:
+      DB_HOST:     db              # Docker service name resolves inside network
+      DB_PORT:     5432
+      DB_NAME:     ${DB_NAME}
+      DB_USER:     ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_ACCESS_SECRET:  ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      PORT:        3000
+      NODE_ENV:    production
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      UPLOAD_DIR:  uploads
+    volumes:
+      - uploads_data:/app/uploads    # persistent file uploads
+    expose:
+      - "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+
+  # ── React frontend (nginx) ────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # API calls go through nginx on the same origin — no absolute URL needed
+        VITE_API_BASE_URL: /api/v1
+    container_name: taskmanager_frontend_prod
+    restart: always
+    ports:
+      - "80:80"                      # public-facing HTTP port
+      # For HTTPS add: - "443:443" plus TLS cert volume (see DEPLOYMENT.md)
+    volumes:
+      - ./nginx/frontend.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+    networks:
+      - internal
+      - external
+
+networks:
+  internal:    # backend ↔ db (never exposed)
+    driver: bridge
+  external:    # frontend → internet
+    driver: bridge
+
+volumes:
+  pg_data_prod:
+  uploads_data:

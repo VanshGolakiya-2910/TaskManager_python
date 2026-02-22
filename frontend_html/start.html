@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Launch</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #3b82f6;
+            margin-bottom: 10px;
+        }
+        .commands {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 10px 10px 0;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+        code {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        .note {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🚀 TaskFlow - Pure HTML/JS Version</h1>
+        <p>This is the pure HTML, CSS, and vanilla JavaScript version of TaskFlow (no React, no build process).</p>
+
+        <div class="note">
+            <strong>⚠️ Important:</strong> Make sure your Python backend is running on <code>http://localhost:3000</code>
+        </div>
+
+        <h2>Quick Start Options:</h2>
+
+        <h3>Option 1: Python HTTP Server (Recommended)</h3>
+        <div class="commands">
+            cd /home/vansh-golakiya/Desktop/Heer/Taskmanger/frontend_html<br>
+            python3 -m http.server 8000
+        </div>
+        <p>Then visit: <a href="http://localhost:8000" class="btn">http://localhost:8000</a></p>
+
+        <h3>Option 2: Node.js HTTP Server</h3>
+        <div class="commands">
+            cd /home/vansh-golakiya/Desktop/Heer/Taskmanger/frontend_html<br>
+            npx http-server -p 8000 -c-1
+        </div>
+
+        <h3>Option 3: Use the provided script</h3>
+        <div class="commands">
+            cd /home/vansh-golakiya/Desktop/Heer/Taskmanger<br>
+            ./start-html-dev.sh
+        </div>
+
+        <h2>✨ Features:</h2>
+        <ul>
+            <li>✅ Pure vanilla JavaScript (no frameworks)</li>
+            <li>✅ No build process required</li>
+            <li>✅ Client-side routing</li>
+            <li>✅ Authentication with JWT</li>
+            <li>✅ Dark/Light theme</li>
+            <li>✅ Toast notifications</li>
+            <li>✅ Modal dialogs</li>
+            <li>✅ Responsive design</li>
+        </ul>
+
+        <h2>📁 Structure:</h2>
+        <pre style="background: #f1f5f9; padding: 15px; border-radius: 4px; overflow-x: auto;">
+frontend_html/
+├── index.html          # Main entry point
+├── css/
+│   └── main.css       # All styles
+└── js/
+    ├── app.js         # Application initialization
+    ├── utils/         # Utilities (API, Auth, Router, etc.)
+    ├── components/    # Reusable components
+    └── pages/         # Page modules
+        </pre>
+
+        <h2>🔑 Default Login:</h2>
+        <div style="background: #f1f5f9; padding: 15px; border-radius: 4px;">
+            <strong>Email:</strong> admin@taskmanager.com<br>
+            <strong>Password:</strong> admin123
+        </div>
+
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+            <p><strong>Need help?</strong> Check the <code>frontend_html/README.md</code> for detailed documentation.</p>
+        </div>
+    </div>
+</body>
+</html>
